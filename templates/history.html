@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>سجل الفحوصات</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div class="container nav"><a class="brand" href="/">كاشف الروابط</a><nav><a href="/">فحص رابط</a><a class="active" href="/history">سجل الفحوصات</a></nav></div></header>
+<main class="container"><section class="hero"><span class="eyebrow">عمليات الفحص السابقة</span><h1>سجل الفحوصات</h1><p>يمكنك مراجعة الروابط التي تم فحصها ونتائجها ودرجة الثقة.</p></section>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+<section class="panel"><div class="table-head"><h2>النتائج السابقة</h2><form method="POST" action="/history/clear" onsubmit="return confirm('هل تريد مسح جميع السجلات؟')"><button class="secondary" type="submit">مسح السجل</button></form></div>
+{% if scans %}<div class="table-wrap"><table><thead><tr><th>الرابط</th><th>النتيجة</th><th>الثقة</th><th>الخصائص</th><th>التاريخ</th></tr></thead><tbody>{% for scan in scans %}<tr><td class="url-cell">{{ scan.url }}</td><td><span class="tag {% if scan.result == 'مشبوه' %}bad{% else %}good{% endif %}">{{ scan.result }}</span></td><td>{{ scan.confidence }}%</td><td>{{ scan.reasons }}</td><td>{{ scan.scanned_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">لا توجد عمليات فحص محفوظة حتى الآن.</p>{% endif %}
+</section></main><footer>سجل الفحوصات محفوظ محلياً باستخدام SQLite</footer></body></html>
