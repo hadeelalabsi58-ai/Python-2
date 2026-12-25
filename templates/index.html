@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كاشف الروابط الاحتيالية</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><div class="container nav"><a class="brand" href="/">كاشف الروابط</a><nav><a class="active" href="/">فحص رابط</a><a href="/history">سجل الفحوصات</a></nav></div></header>
+<main class="container">
+  <section class="hero"><span class="eyebrow">نظام ذكي باستخدام تعلم الآلة</span><h1>افحص الرابط قبل أن تضغط عليه</h1><p>أدخل الرابط لتحليل خصائصه وتقدير احتمالية كونه رابطاً احتيالياً أو آمناً.</p></section>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+  <section class="panel">
+    <h2>فحص رابط إلكتروني</h2>
+    <form method="POST" class="scan-form"><label for="url">الرابط المراد فحصه</label><input id="url" name="url" type="url" placeholder="https://example.com" required><button type="submit">تحليل الرابط</button></form>
+    {% if result %}
+    <div class="result {% if result.label == 'مشبوه' %}danger{% else %}safe{% endif %}">
+      <div class="result-head"><div><span class="muted">نتيجة التحليل</span><h2>{{ result.label }}</h2></div><div class="confidence"><strong>{{ result.confidence }}%</strong><span>درجة الثقة</span></div></div>
+      <p>احتمالية التصيد المقدرة: <strong>{{ result.phishing_probability }}%</strong></p>
+      <h3>الخصائص التي ظهرت في الرابط</h3><ul>{% for reason in result.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+      <p class="small-note">هذه نتيجة نموذج تعلم آلة تجريبي وليست ضماناً لسلامة الموقع. لا تفتح الروابط المشبوهة ولا تدخل بياناتك الشخصية.</p>
+    </div>{% endif %}
+  </section>
+  <section class="panel metrics"><h2>نتائج تقييم النموذج</h2><p class="muted">تم حسابها على مجموعة الاختبار المنفصلة.</p>
+    <div class="metric-grid"><div><strong>{{ (metrics.accuracy * 100)|round(2) }}%</strong><span>Accuracy</span></div><div><strong>{{ (metrics.precision * 100)|round(2) }}%</strong><span>Precision</span></div><div><strong>{{ (metrics.recall * 100)|round(2) }}%</strong><span>Recall</span></div><div><strong>{{ (metrics.f1 * 100)|round(2) }}%</strong><span>F1-score</span></div></div>
+    <p class="small-note">حجم البيانات: {{ metrics.dataset_size }} رابطاً، وحجم الاختبار: {{ metrics.test_size }}. البيانات المرفقة تعليمية ومحدودة؛ لا تمثل قياساً لأداء النموذج على الإنترنت الفعلي.</p>
+  </section>
+</main><footer>مشروع Python لاكتشاف الروابط الاحتيالية والتصيد الإلكتروني</footer>
+</body></html>
